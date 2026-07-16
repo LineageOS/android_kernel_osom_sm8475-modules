@@ -50,6 +50,9 @@
 #include <linux/earlysuspend.h>
 #define FTS_SUSPEND_LEVEL 1     /* Early-suspend level */
 #endif
+#include <linux/pinctrl/consumer.h>
+#include <linux/version.h>
+
 #include "focaltech_core.h"
 
 #if defined(CONFIG_FTS_TRUSTED_TOUCH)
@@ -2577,13 +2580,11 @@ static int fts_parse_dt(struct device *dev, struct fts_ts_platform_data *pdata)
 	}
 
 	/* reset, irq gpio info */
-	pdata->reset_gpio = of_get_named_gpio_flags(np, "focaltech,reset-gpio",
-			0, &pdata->reset_gpio_flags);
+	pdata->reset_gpio = of_get_named_gpio(np, "focaltech,reset-gpio", 0);
 	if (pdata->reset_gpio < 0)
 		FTS_ERROR("Unable to get reset_gpio");
 
-	pdata->irq_gpio = of_get_named_gpio_flags(np, "focaltech,irq-gpio",
-			0, &pdata->irq_gpio_flags);
+	pdata->irq_gpio = of_get_named_gpio(np, "focaltech,irq-gpio", 0);
 	if (pdata->irq_gpio < 0)
 		FTS_ERROR("Unable to get irq_gpio");
 
@@ -3215,7 +3216,11 @@ out:
 	return ret;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
+static int fts_ts_i2c_probe(struct i2c_client *client)
+#else
 static int fts_ts_i2c_probe(struct i2c_client *client, const struct i2c_device_id *id)
+#endif
 {
 	int ret = 0;
 	struct fts_ts_data *ts_data = NULL;
@@ -3266,10 +3271,17 @@ static int fts_ts_i2c_probe(struct i2c_client *client, const struct i2c_device_i
 	return 0;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+static void fts_ts_i2c_remove(struct i2c_client *client)
+{
+	fts_ts_remove_entry(i2c_get_clientdata(client));
+}
+#else
 static int fts_ts_i2c_remove(struct i2c_client *client)
 {
 	return fts_ts_remove_entry(i2c_get_clientdata(client));
 }
+#endif
 
 static const struct i2c_device_id fts_ts_i2c_id[] = {
 	{FTS_DRIVER_NAME, 0},
@@ -3365,10 +3377,17 @@ static int fts_ts_spi_probe(struct spi_device *spi)
 	return 0;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 18, 0))
+static void fts_ts_spi_remove(struct spi_device *spi)
+{
+	fts_ts_remove_entry(spi_get_drvdata(spi));
+}
+#else
 static int fts_ts_spi_remove(struct spi_device *spi)
 {
 	return fts_ts_remove_entry(spi_get_drvdata(spi));
 }
+#endif
 
 static const struct spi_device_id fts_ts_spi_id[] = {
 	{FTS_DRIVER_NAME, 0},
