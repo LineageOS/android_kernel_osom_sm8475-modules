@@ -36,3 +36,17 @@ def define_modules(target, variant):
         kernel_build = kernel_build,
         deps = deps,
     )
+
+    ddk_module(
+        name = "{}_st21nfc".format(tv),
+        srcs = [
+            "drivers/nfc/st21nfc/st21nfc.c",
+        ],
+        hdrs = [
+            "drivers/nfc/st21nfc/st21nfc.h",
+        ],
+        includes = ["drivers/nfc/st21nfc"],
+        out = "st21nfc.ko",
+        kernel_build = kernel_build,
+        deps = deps,
+    )
