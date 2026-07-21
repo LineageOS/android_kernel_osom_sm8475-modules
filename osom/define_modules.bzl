@@ -51,6 +51,20 @@ def define_modules(target, variant):
         deps = deps,
     )
 
+    ddk_module(
+        name = "{}_st54spi".format(tv),
+        srcs = [
+            "drivers/nfc/st21nfc/ese/st54spi.c",
+        ],
+        hdrs = [
+            "drivers/nfc/st21nfc/st21nfc.h",
+        ],
+        includes = ["drivers/nfc/st21nfc"],
+        out = "st54spi.ko",
+        kernel_build = kernel_build,
+        deps = deps,
+    )
+
     uwb = "drivers/uwb/dw3000"
     mcps = uwb + "/net/mcps802154"
     dw3000 = uwb + "/drivers/net/ieee802154"
