@@ -50,3 +50,135 @@ def define_modules(target, variant):
         kernel_build = kernel_build,
         deps = deps,
     )
+
+    uwb = "drivers/uwb/dw3000"
+    mcps = uwb + "/net/mcps802154"
+    dw3000 = uwb + "/drivers/net/ieee802154"
+
+    uwb_hdrs = native.glob([
+        uwb + "/include/net/*.h",
+        mcps + "/*.h",
+        dw3000 + "/*.h",
+    ])
+    uwb_includes = [uwb, uwb + "/include"]
+    uwb_deps = deps + [":{}_mcps802154".format(tv)]
+
+    ddk_module(
+        name = "{}_mcps802154".format(tv),
+        srcs = [mcps + "/" + f for f in [
+            "ca.c",
+            "default_region.c",
+            "endless_scheduler.c",
+            "fproc.c",
+            "fproc_broken.c",
+            "fproc_idle.c",
+            "fproc_multi.c",
+            "fproc_nothing.c",
+            "fproc_rx.c",
+            "fproc_stopped.c",
+            "fproc_tx.c",
+            "fproc_vendor.c",
+            "frame.c",
+            "idle_region.c",
+            "ie.c",
+            "mcps_main.c",
+            "mcps_skb_frag.c",
+            "nl.c",
+            "on_demand_scheduler.c",
+            "ops.c",
+            "regions.c",
+            "schedule.c",
+            "schedulers.c",
+            "trace.c",
+        ]],
+        hdrs = uwb_hdrs,
+        includes = uwb_includes + [mcps],
+        out = "mcps802154.ko",
+        kernel_build = kernel_build,
+        deps = deps,
+    )
+
+    ddk_module(
+        name = "{}_mcps802154_region_fira".format(tv),
+        srcs = [mcps + "/" + f for f in [
+            "fira_access.c",
+            "fira_crypto.c",
+            "fira_frame.c",
+            "fira_region.c",
+            "fira_region_call.c",
+            "fira_round_hopping_crypto.c",
+            "fira_round_hopping_sequence.c",
+            "fira_session.c",
+            "fira_session_fsm.c",
+            "fira_session_fsm_active.c",
+            "fira_session_fsm_idle.c",
+            "fira_session_fsm_init.c",
+            "fira_sts.c",
+            "fira_trace.c",
+            "mcps_crypto.c",
+        ]],
+        hdrs = uwb_hdrs,
+        includes = uwb_includes + [mcps],
+        out = "mcps802154_region_fira.ko",
+        kernel_build = kernel_build,
+        deps = uwb_deps,
+    )
+
+    ddk_module(
+        name = "{}_mcps802154_region_nfcc_coex".format(tv),
+        srcs = [mcps + "/" + f for f in [
+            "nfcc_coex_access.c",
+            "nfcc_coex_region.c",
+            "nfcc_coex_region_call.c",
+            "nfcc_coex_session.c",
+            "nfcc_coex_trace.c",
+        ]],
+        hdrs = uwb_hdrs,
+        includes = uwb_includes + [mcps],
+        out = "mcps802154_region_nfcc_coex.ko",
+        kernel_build = kernel_build,
+        deps = uwb_deps,
+    )
+
+    ddk_module(
+        name = "{}_mcps802154_region_pctt".format(tv),
+        srcs = [mcps + "/" + f for f in [
+            "pctt_access.c",
+            "pctt_region.c",
+            "pctt_region_call.c",
+            "pctt_session.c",
+            "pctt_trace.c",
+        ]],
+        hdrs = uwb_hdrs,
+        includes = uwb_includes + [mcps],
+        out = "mcps802154_region_pctt.ko",
+        kernel_build = kernel_build,
+        deps = uwb_deps,
+    )
+
+    ddk_module(
+        name = "{}_dw3000".format(tv),
+        srcs = [dw3000 + "/" + f for f in [
+            "dw3000_calib.c",
+            "dw3000_chip_c0.c",
+            "dw3000_chip_d0.c",
+            "dw3000_chip_e0.c",
+            "dw3000_core.c",
+            "dw3000_debugfs.c",
+            "dw3000_mcps.c",
+            "dw3000_nfcc_coex_buffer.c",
+            "dw3000_nfcc_coex_core.c",
+            "dw3000_nfcc_coex_mcps.c",
+            "dw3000_nfcc_coex_msg.c",
+            "dw3000_pctt_mcps.c",
+            "dw3000_spi.c",
+            "dw3000_stm.c",
+            "dw3000_trc.c",
+            "dw3000_txpower_adjustment.c",
+        ]],
+        hdrs = uwb_hdrs,
+        includes = uwb_includes + [dw3000],
+        out = "dw3000.ko",
+        kernel_build = kernel_build,
+        deps = uwb_deps,
+    )
