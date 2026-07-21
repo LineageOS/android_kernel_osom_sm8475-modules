@@ -27,6 +27,7 @@
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/string.h>
+#include <linux/version.h>
 #include <linux/netdevice.h>
 
 #include "mcps802154_i.h"
@@ -188,8 +189,12 @@ void mcps802154_region_xmit_done(struct mcps802154_llhw *llhw,
 	if (ok) {
 		ieee802154_xmit_complete(local->hw, skb, false);
 	} else {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 19, 0))
+		ieee802154_xmit_hw_error(local->hw, skb);
+#else
 		ieee802154_wake_queue(local->hw);
 		dev_kfree_skb_any(skb);
+#endif
 	}
 }
 EXPORT_SYMBOL_GPL(mcps802154_region_xmit_done);

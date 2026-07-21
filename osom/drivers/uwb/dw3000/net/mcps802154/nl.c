@@ -1104,8 +1104,13 @@ static struct mcps802154_local *mcps802154_get_from_info(struct genl_info *info)
  *
  * Return: 0 or error.
  */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+static int mcps802154_nl_pre_doit(const struct genl_split_ops *ops,
+				  struct sk_buff *skb, struct genl_info *info)
+#else
 static int mcps802154_nl_pre_doit(const struct genl_ops *ops,
 				  struct sk_buff *skb, struct genl_info *info)
+#endif
 {
 	struct mcps802154_local *local;
 
@@ -1130,8 +1135,13 @@ static int mcps802154_nl_pre_doit(const struct genl_ops *ops,
  *
  * Release RTNL if needed.
  */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+static void mcps802154_nl_post_doit(const struct genl_split_ops *ops,
+				    struct sk_buff *skb, struct genl_info *info)
+#else
 static void mcps802154_nl_post_doit(const struct genl_ops *ops,
 				    struct sk_buff *skb, struct genl_info *info)
+#endif
 {
 	if (ops->internal_flags & MCPS802154_NL_NEED_HW)
 		rtnl_unlock();
