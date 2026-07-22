@@ -8,6 +8,25 @@ def define_modules(target, variant):
     deps = ["//vendor/osom/ingot-kernel:all_headers"]
 
     ddk_module(
+        name = "{}_bf_fp".format(tv),
+        srcs = [
+            "drivers/input/fingerprint/bf_fp/bf_fp_platform.c",
+            "drivers/input/fingerprint/bf_fp/bf_fp_spi.c",
+        ],
+        hdrs = [
+            "drivers/input/fingerprint/bf_fp/bf_fp_platform.h",
+        ],
+        local_defines = [
+            "COMPATIBLE_IN_HAL",
+            "PLATFORM_QCOM",
+        ],
+        includes = ["drivers/input/fingerprint/bf_fp"],
+        out = "bf_fp.ko",
+        kernel_build = kernel_build,
+        deps = deps,
+    )
+
+    ddk_module(
         name = "{}_focaltech_ft3519".format(tv),
         srcs = [
             "drivers/input/touchscreen/focaltech_ft3519/focaltech_core.c",
