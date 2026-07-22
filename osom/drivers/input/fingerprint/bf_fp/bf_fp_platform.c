@@ -126,9 +126,7 @@ static DEFINE_MUTEX(g_dev_lock);
 static irqreturn_t bf_eint_handler (int irq, void *data);
 int g_bl229x_enbacklight = 1;
 
-//extern u32 g_chip_type;
-//lxm add for 8475
-u32 g_chip_type = 0;
+extern u32 g_chip_type;
 
 DECLARE_WAIT_QUEUE_HEAD (waiting_spi_prepare);
 atomic_t suspended;
@@ -326,8 +324,10 @@ static int bf_main_get_gpio_info (struct bf_device *bf_dev)
 		bf_dev->vcc = NULL;
 	}
 	if (bf_dev->vcc) {
-		regulator_enable(bf_dev->vcc);
-		BF_LOG("Reg enabled\n");
+		if (regulator_enable(bf_dev->vcc))
+			BF_LOG("Reg enable failed\n");
+		else
+			BF_LOG("Reg enabled\n");
 	}
 //
     } else {

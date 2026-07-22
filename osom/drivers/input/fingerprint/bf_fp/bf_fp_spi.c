@@ -221,10 +221,16 @@ static int bf_spi_resume (struct device *dev)
     return 0;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+static void bf_spi_remove(struct spi_device *spi)
+{
+}
+#else
 static int bf_spi_remove(struct spi_device *spi)
 {
     return 0;
 }
+#endif
 
 int32_t bf_platform_uninit(struct bf_device *bf_dev)
 {
@@ -287,7 +293,7 @@ int32_t bf_spi_init(struct bf_device *bf_dev)
     return error;
 }
 
-void bf_spi_unregister()
+void bf_spi_unregister(void)
 {
     BF_LOG("%s ++", __func__);
     spi_unregister_driver(&bf_spi_driver);
