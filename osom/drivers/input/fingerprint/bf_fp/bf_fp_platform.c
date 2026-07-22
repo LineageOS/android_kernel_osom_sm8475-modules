@@ -120,7 +120,6 @@ static struct wake_lock fp_suspend_lock;
 static struct wake_lock hw_reset_lock;
 static struct wake_lock adjust_wake_lock;
 #endif
-static struct kobject *bf_kobj = NULL;
 static DEFINE_MUTEX(irq_count_lock);
 static DEFINE_MUTEX(g_dev_lock);
 static irqreturn_t bf_eint_handler (int irq, void *data);
@@ -159,130 +158,6 @@ static int bf_hw_reset_level (struct bf_device *bf_dev, bool enable)
     return 0;
 }
 
-static ssize_t bf_show_hwreset(struct device *ddri, struct device_attribute *attr, char *buf)
-{
-    u32 pin_val = -1;
-    pin_val = gpio_get_value(g_bf_dev->reset_gpio);
-    BF_LOG("reset pin_val=%d\n", pin_val);
-
-    return sprintf(buf, "reset pin_val=%d\n", pin_val);
-}
-static ssize_t bf_store_hwreset(struct device *dev, struct device_attribute *attr, const char *buf, size_t size)
-{
-    char *next;
-    u8 hwreset_flag  = simple_strtoul(buf, &next, 10);
-    BF_LOG("hwreset_flag %d\n", hwreset_flag);
-    if(hwreset_flag) {
-        bf_hw_reset_level(g_bf_dev, 1);
-    } else {
-        bf_hw_reset_level(g_bf_dev, 0);
-    }
-
-    return size;
-}
-static DEVICE_ATTR(reset, 0664, bf_show_hwreset, bf_store_hwreset);
-
-
-
-static ssize_t bf_show_chipid(struct device *ddri, struct device_attribute *attr, char *buf)
-{
-
-    return sprintf(buf, "%x", ic_info.ic_chipid);
-}
-static ssize_t bf_store_chipid(struct device *dev, struct device_attribute *attr, const char *buf, size_t size)
-{
-    char *next;
-    BF_LOG("bf_store_senorchipid ");
-
-    return 0;
-}
-static DEVICE_ATTR(chipid, 0664, bf_show_chipid, bf_store_chipid);
-
-static ssize_t bf_show_version(struct device *ddri, struct device_attribute *attr, char *buf)
-{
-    return sprintf(buf, "%s", ic_info.ca_ver);
-}
-static ssize_t bf_store_version(struct device *dev, struct device_attribute *attr, const char *buf, size_t size)
-{
-    char *next;
-    BF_LOG("bf_store_senorversion");
-
-    return 0;
-}
-static DEVICE_ATTR(version, 0664, bf_show_version, bf_store_version);
-
-/*----------------------------------------------------------------------------*/
-/*static struct device_attribute *bf_attr_list[] = {
-    &dev_attr_reset,
-    &dev_attr_chipid,
-    &dev_attr_version,
-#if defined(NEED_OPT_POWER_ON2V8) || defined(NEED_OPT_POWER_ON1V8)
-    &dev_attr_power
-#endif
-};*/
-/*----------------------------------------------------------------------------*/
-/*
-static void bf_create_attributes(struct device *dev)
-{
-    int num = (int)(sizeof(bf_attr_list) / sizeof(bf_attr_list[0]));
-    for (; num > 0;)
-        device_create_file(dev, bf_attr_list[--num]);
-}
-*/
-#if 0
-static int bf_sysfs_init(void)
-{
-    int ret = 0;
-    bf_kobj = kobject_create_and_add("bf_sysfs", NULL);
-    if(bf_kobj == NULL) {
-        BF_LOG("subsystem_register failed\n");
-        ret = -ENOMEM;
-        return ret;
-    }
-
-    ret = sysfs_create_file(bf_kobj, &dev_attr_reset.attr);
-    ret = sysfs_create_file(bf_kobj, &dev_attr_chipid.attr);
-    ret = sysfs_create_file(bf_kobj, &dev_attr_version.attr);
-#if defined(NEED_OPT_POWER_ON2V8) || defined(NEED_OPT_POWER_ON1V8)
-    ret = sysfs_create_file(bf_kobj, &dev_attr_power.attr);
-#endif
-    if(ret) {
-        BF_LOG("sysfs_create_file failed\n");
-    }
-	BF_LOG("sysfs_create_file ok !!\n");
-
-    kobject_uevent(bf_kobj, KOBJ_ADD);
-    return ret;
-}
-
-static int bf_sysfs_uninit(void)
-{
-    int ret = 0;
-
-    if(bf_kobj == NULL) {
-        BF_LOG("bf_kobj don't exist \n");
-        ret = -EEXIST;
-        return ret;
-    }
-
-    sysfs_remove_file(bf_kobj, &dev_attr_reset.attr);
-    sysfs_remove_file(bf_kobj, &dev_attr_chipid.attr);
-    sysfs_remove_file(bf_kobj, &dev_attr_version.attr);
-#if defined(NEED_OPT_POWER_ON2V8) || defined(NEED_OPT_POWER_ON1V8)
-    sysfs_remove_file(bf_kobj, &dev_attr_power.attr);
-#endif
-    kobject_del(bf_kobj);
-    return ret;
-}
-#endif
-/*
-static void bf_remove_attributes(struct device *dev)
-{
-    int num = (int)(sizeof(bf_attr_list) / sizeof(bf_attr_list[0]));
-    for (; num > 0;)
-        device_remove_file(dev, bf_attr_list[--num]);
-}
-*/
 /**
  * get gpio information from device tree
  */
@@ -380,11 +255,6 @@ static int32_t bf_main_gpio_init(struct bf_device *bf_dev)
 
     return 0;
 
-
-out3:
-
-out2:
-    gpio_free(bf_dev->irq_gpio);
 out1:
     gpio_free(bf_dev->reset_gpio);
 out:
@@ -878,8 +748,6 @@ int bf_remove(struct platform_device *pdev)
     struct bf_device *bf_dev = g_bf_dev;
     BF_LOG("bf_remove++++");
     mutex_lock(&g_dev_lock);
-    //bf_remove_attributes(&bf_dev->pdev->dev);
-    //bf_sysfs_uninit();
 
     bf_hw_power(bf_dev, 0);
 
@@ -944,7 +812,6 @@ int bf_init_dts_and_irq(struct bf_device *bf_dev)
 {
     static int initialized = 0;
     int32_t status = -EINVAL;
-    int ret;
     BF_LOG( "    ++++");
     if(initialized != 1) {
         status = bf_main_get_gpio_info(bf_dev);
@@ -1088,26 +955,11 @@ static int bf_probe(struct platform_device *pdev)
     }
 #endif
 
-    /* netlink interface init */
-    /*BF_LOG ("bf netlink config");
-    if (bf_init_netlink(bf_dev) < 0) {
-        BF_LOG ("bf_netlink create failed");
-        status = -EINVAL;
-        goto err5;
-    }*/
-
     status = misc_register(&bf_misc_device);
     if(status) {
         BF_LOG("bf_misc_device register failed\n");
         goto err6;
     }
-#if 0
-    status = bf_sysfs_init();
-    if(status) {
-        BF_LOG("bf_sysfs_init failed\n");
-        goto err8;
-    }
-#else
     ret = sysfs_create_group(&bf_dev->pdev->dev.kobj, &bf_attribute_group);
     if (ret) {
         BF_LOG("[EX]: sysfs_create_group() failed!!");
@@ -1115,8 +967,6 @@ static int bf_probe(struct platform_device *pdev)
     } else {
         BF_LOG("[EX]: sysfs_create_group() succeeded!!");
     }
-#endif
-    //bf_create_attributes(&bf_dev->pdev->dev);
 
 #if !defined(COMPATIBLE_IN_HAL) && !defined(COMPATIBLE)
     //bf_hw_power(bf_dev, 1);
@@ -1126,24 +976,12 @@ static int bf_probe(struct platform_device *pdev)
     pr_err("lxm bf_probe success!");
     return 0;
 
-err9:
-    //bf_remove_attributes(&bf_dev->pdev->dev);
-    //bf_sysfs_uninit();
-err8:
-#if defined(CONFIG_FB)
-    fb_unregister_client(&bf_dev->fb_notify);
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
-    unregister_early_suspend(&bf_dev->early_suspend);
-#endif
-
-err7:
-    misc_deregister(&bf_misc_device);
 err6:
     bf_close_netlink(bf_dev);
-err5:
     free_irq(bf_dev->irq_num, bf_dev);
+#if !defined(COMPATIBLE_IN_HAL) && !defined(COMPATIBLE)
 err2:
-err1:
+#endif
     platform_set_drvdata(bf_dev->pdev, NULL);
     kfree(bf_dev);
 err0:
