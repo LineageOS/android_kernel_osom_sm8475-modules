@@ -656,7 +656,7 @@ static struct spi_message *dw3000_alloc_prepare_xfer(struct dw3000 *dw,
 						     enum spi_modes mode)
 {
 	struct spi_message *msg;
-	int len = length < 16 ? 16 : length;
+	int len = (length < 16 ? 16 : length) + 2;
 	int rc;
 
 	/* Allocate a new SPI message with one transfer. */
