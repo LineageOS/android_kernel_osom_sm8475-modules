@@ -138,6 +138,11 @@ static int dw3000_spi_probe(struct spi_device *spi)
 	/* Request and setup regulators if availables*/
 	dw3000_setup_regulators(dw);
 
+	/* Request the external reference clock if available */
+	rc = dw3000_setup_clock(dw);
+	if (rc != 0)
+		goto err_spi_setup;
+
 	/* Request and setup the reset GPIO pin */
 	/* This leave the DW3000 in reset state until dw3000_hardreset() put
 	   the GPIO back in input mode.

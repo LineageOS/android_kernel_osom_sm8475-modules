@@ -666,6 +666,8 @@ struct dw3000 {
 	bool has_lock_pm;
 	/* Control GPIOs */
 	struct gpio_desc *reset_gpio;
+	/* External reference clock */
+	struct clk *clk_xo;
 	/* Regulators handler  */
 	struct dw3000_power_control regulators;
 	bool is_powered;

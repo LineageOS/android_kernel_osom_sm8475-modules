@@ -22,6 +22,7 @@
  */
 #include <linux/module.h>
 #include <linux/spi/spi.h>
+#include <linux/clk.h>
 #include <linux/gpio/consumer.h>
 #include <linux/of.h>
 #include <linux/irq.h>
@@ -1960,6 +1961,13 @@ int dw3000_poweron(struct dw3000 *dw)
 		dev_err(dw->dev, "Could not enable regulator\n");
 		return rc;
 	}
+	/* Start the external reference clock */
+	rc = clk_prepare_enable(dw->clk_xo);
+	if (rc) {
+		dev_err(dw->dev, "Could not enable xo clock\n");
+		dw3000_power_supply(dw, false);
+		return rc;
+	}
 	dw->is_powered = true;
 	/* De-assert RESET GPIO */
 	return dw3000_reset_assert(dw, false);
@@ -1982,6 +1990,8 @@ int dw3000_poweroff(struct dw3000 *dw)
 		dev_info(dw->dev, "Device already powered off\n");
 		return 0;
 	}
+	/* Stop the external reference clock */
+	clk_disable_unprepare(dw->clk_xo);
 	/* Power down regulators */
 	rc = dw3000_power_supply(dw, false);
 	if (rc) {
@@ -2748,6 +2758,26 @@ void dw3000_setup_regulators(struct dw3000 *dw)
 	    !power->regulator_vdd) {
 		dev_warn(dw->dev, "No regulators, assuming always on\n");
 	}
+}
+
+/**
+ * dw3000_setup_clock() - request the external reference clock
+ * @dw: the DW device to get clock config from DT
+ *
+ * The chip has no local crystal on some boards and is fed from a PMIC
+ * clock output instead. It is optional, so a missing one is just noticed.
+ *
+ * Return: 0 on success, else a negative error code.
+ */
+int dw3000_setup_clock(struct dw3000 *dw)
+{
+	dw->clk_xo = devm_clk_get_optional(dw->dev, "xo");
+	if (IS_ERR(dw->clk_xo))
+		return dev_err_probe(dw->dev, PTR_ERR(dw->clk_xo),
+				     "Fail to get xo clock\n");
+	if (!dw->clk_xo)
+		dev_warn(dw->dev, "No reference clock, assuming always on\n");
+	return 0;
 }
 
 /**
