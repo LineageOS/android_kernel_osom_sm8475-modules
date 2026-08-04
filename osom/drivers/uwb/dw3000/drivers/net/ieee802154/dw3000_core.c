@@ -129,6 +129,10 @@ const struct dw3000_chip_version dw3000_chip_versions[] = {
    to wake up the chip in microseconds */
 #define DW3000_SPI_CS_WAKEUP_DELAY_US 500
 
+/* Length of the read holding the SPI CS signal low for that duration */
+#define DW3000_SPI_CS_WAKEUP_LEN(speed_hz) \
+	((DW3000_SPI_CS_WAKEUP_DELAY_US * ((speed_hz) / 1000000)) / 8)
+
 /* DW3000 double buffered receiver mode */
 #define DW3000_DBL_BUFF_OFF 0x0
 #define DW3000_DBL_BUFF_SWAP 0x2
@@ -2152,12 +2156,7 @@ int dw3000_can_deep_sleep(struct dw3000 *dw, int delay_us)
  */
 static int dw3000_wakeup(struct dw3000 *dw)
 {
-	/* Wake UP require a minimum time of 500us CS low. Use one of prebuilt
-	   SPI messages to be as fast as possible and modify it to include CS
-	   required delay in microseconds. */
-	struct spi_message *msg = dw->msg_read_sys_status;
-	struct spi_transfer *tr = list_first_entry(
-		&msg->transfers, struct spi_transfer, transfer_list);
+	struct spi_message *msg = dw->msg_wakeup;
 	int rc;
 
 	/* Avoid race condition with dw3000_poweroff while chip is stopped just
@@ -2168,15 +2167,6 @@ static int dw3000_wakeup(struct dw3000 *dw)
 
 	trace_dw3000_wakeup(dw);
 
-	/* Add a delay after transfer. See spi_transfer_delay_exec() called by
-	   spi_transfer_one_message(). */
-#if (KERNEL_VERSION(5, 13, 0) > LINUX_VERSION_CODE)
-	tr->delay_usecs = DW3000_SPI_CS_WAKEUP_DELAY_US;
-#else
-	tr->delay.unit = SPI_DELAY_UNIT_USECS;
-	tr->delay.value = DW3000_SPI_CS_WAKEUP_DELAY_US;
-#endif
-	/* Now, execute SPI modified message/transfer */
 	rc = dw3000_spi_sync(dw, msg);
 	if (!rc) {
 		/* We are waking up the chip, update state according */
@@ -2184,12 +2174,6 @@ static int dw3000_wakeup(struct dw3000 *dw)
 		/* Re-enable spi's irqs. deepsleep disable them */
 		enable_irq(dw->spi->irq);
 	}
-	/* Reset delay in transfer */
-#if (KERNEL_VERSION(5, 13, 0) > LINUX_VERSION_CODE)
-	tr->delay_usecs = 0;
-#else
-	tr->delay.value = 0;
-#endif
 	return rc;
 	/* The next part of the wake process is located in
 	   dw3000_isr_handle_spi_ready(), executed when SPIRDY interrupt is
@@ -7015,6 +6999,8 @@ void dw3000_transfers_free(struct dw3000 *dw)
 	dw->msg_write_dss_status = NULL;
 	dw3000_free_xfer(dw->msg_write_spi_collision_status, 1);
 	dw->msg_write_spi_collision_status = NULL;
+	dw3000_free_xfer(dw->msg_wakeup, 1);
+	dw->msg_wakeup = NULL;
 	/* generic read/write full-duplex message */
 	dw3000_free_xfer(dw->msg_readwrite_fdx, 1);
 	dw->msg_readwrite_fdx = NULL;
@@ -7091,6 +7077,12 @@ int dw3000_transfers_init(struct dw3000 *dw)
 	dw->msg_write_spi_collision_status = dw3000_alloc_prepare_xfer(
 		dw, DW3000_SPI_COLLISION_STATUS_ID, 0, 1, DW3000_SPI_WR_BIT);
 	if (!dw->msg_write_spi_collision_status)
+		goto alloc_err;
+	dw->msg_wakeup = dw3000_alloc_prepare_xfer(
+		dw, DW3000_DEV_ID_ID, 0,
+		DW3000_SPI_CS_WAKEUP_LEN(dw->of_max_speed_hz),
+		DW3000_SPI_RD_BIT);
+	if (!dw->msg_wakeup)
 		goto alloc_err;
 	/*
 	 * Generic read/write full-duplex message, with enough space for

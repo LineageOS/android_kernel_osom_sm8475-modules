@@ -611,6 +611,7 @@ struct dw3000_rx_ctx {
  * @msg_read_dss_status: pre-computed SPI message
  * @msg_write_dss_status: pre-computed SPI message
  * @msg_write_spi_collision_status: pre-computed SPI message
+ * @msg_wakeup: pre-computed SPI message
  */
 struct dw3000 {
 	/* SPI device */
@@ -740,6 +741,7 @@ struct dw3000 {
 	struct spi_message *msg_read_dss_status;
 	struct spi_message *msg_write_dss_status;
 	struct spi_message *msg_write_spi_collision_status;
+	struct spi_message *msg_wakeup;
 };
 
 /**
