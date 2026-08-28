@@ -43,12 +43,12 @@ def touch_module_entry(hdrs = []):
 
 def define_target_variant_modules(target, variant, registry, modules, config_options = [], vm_target = False):
     kernel_build = "{}_{}".format(target, variant)
-    kernel_build_label = "//vendor/qcom/kernel:{}".format(kernel_build)
+    kernel_build_label = "//vendor/osom/ingot-kernel:{}".format(kernel_build)
     modules = [registry.get(module_name) for module_name in modules]
     options = _get_kernel_build_options(modules, config_options)
     build_print = lambda message: print("{}: {}".format(kernel_build, message))
     formatter = lambda s: s.replace("%b", kernel_build).replace("%t", target)
-    deps = ["//vendor/qcom/kernel:all_headers"]
+    deps = ["//vendor/osom/ingot-kernel:all_headers"]
 
     all_module_rules = []
 

@@ -100,7 +100,7 @@ def _define_platform_config_rule(module, target, variant):
 def _define_modules_for_target_variant(target, variant):
     tv = "{}_{}".format(target, variant)
 
-    kernel_build = "//vendor/qcom/kernel:{}".format(tv)
+    kernel_build = "//vendor/osom/ingot-kernel:{}".format(tv)
 
     cnss2_enabled = 0
     plat_ipc_qmi_svc_enabled = 0
@@ -114,9 +114,9 @@ def _define_modules_for_target_variant(target, variant):
         icnss2_enabled = 1
 
     if target != "sa510m" and target != "sa510m.1g":
-        kernel_header = "//vendor/qcom/kernel:all_headers"
+        kernel_header = "//vendor/osom/ingot-kernel:all_headers"
     else:
-        kernel_header = "//vendor/qcom/kernel:all_headers_arm"
+        kernel_header = "//vendor/osom/ingot-kernel:all_headers_arm"
 
     if cnss2_enabled:
         module = "cnss2"
@@ -134,7 +134,7 @@ def _define_modules_for_target_variant(target, variant):
                 ":{}_cnss_plat_ipc_qmi_svc".format(tv),
             ]
         if target != "sa510m" and target != "sa510m.1g":
-            deps += ["//vendor/qcom/kernel:all_headers",]
+            deps += ["//vendor/osom/ingot-kernel:all_headers",]
         else:
             deps += [ kernel_header ]
 
@@ -181,7 +181,7 @@ def _define_modules_for_target_variant(target, variant):
         module = "icnss2"
         _define_platform_config_rule(module, target, variant)
         defconfig = ":{}/{}_defconfig_generate_{}".format(module, tv, variant)
-        deps = ["//vendor/qcom/kernel:all_headers",]
+        deps = ["//vendor/osom/ingot-kernel:all_headers",]
         ddk_module(
             name = "{}_icnss2".format(tv),
             srcs = native.glob([
@@ -216,7 +216,7 @@ def _define_modules_for_target_variant(target, variant):
     _define_platform_config_rule(module, target, variant)
     defconfig = ":{}/{}_defconfig_generate_{}".format(module, tv, variant)
     if target != "sa510m" and target != "sa510m.1g":
-        deps = ["//vendor/qcom/kernel:all_headers"]
+        deps = ["//vendor/osom/ingot-kernel:all_headers"]
     else:
         deps = [ kernel_header ]
     ddk_module(
@@ -258,12 +258,12 @@ def _define_modules_for_target_variant(target, variant):
     ]
 
     if target != "sa510m" and target != "sa510m.1g":
-        cnss_utils_dep_list += ["//vendor/qcom/kernel:all_headers"]
+        cnss_utils_dep_list += ["//vendor/osom/ingot-kernel:all_headers"]
     else:
         cnss_utils_dep_list += [ kernel_header ]
 
     if target == "sun" or target == "canoe" or target == "art" or target == "chora" or target == "art16k":
-        cnss_utils_dep_list = cnss_utils_dep_list + ["//vendor/qcom/sm8450-modules/qcom/opensource/data-kernel/drivers/smem-mailbox:{}_smem_mailbox".format(tv),]
+        cnss_utils_dep_list = cnss_utils_dep_list + ["//vendor/osom/ingot-modules/qcom/opensource/data-kernel/drivers/smem-mailbox:{}_smem_mailbox".format(tv),]
     if target == "sdxkova":
         tgt = "target-aarch64_cortex-a53_musl"
         board = "sdx85"
@@ -287,7 +287,7 @@ def _define_modules_for_target_variant(target, variant):
     module = "cnss_utils"
     defconfig = ":{}/{}_defconfig_generate_{}".format(module, tv, variant)
     if target != "sa510m" and target != "sa510m.1g":
-        deps = ["//vendor/qcom/kernel:all_headers"]
+        deps = ["//vendor/osom/ingot-kernel:all_headers"]
     else:
         deps = [ kernel_header ]
     ddk_module(
@@ -310,7 +310,7 @@ def _define_modules_for_target_variant(target, variant):
 
     if plat_ipc_qmi_svc_enabled:
         if target != "sa510m" and target != "sa510m.1g":
-            deps = ["//vendor/qcom/kernel:all_headers"]
+            deps = ["//vendor/osom/ingot-kernel:all_headers"]
         else:
             deps = [ kernel_header ]
     ddk_module(

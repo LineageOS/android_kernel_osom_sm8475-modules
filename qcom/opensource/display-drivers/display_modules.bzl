@@ -177,25 +177,25 @@ module_entry(
             },
       },
       deps = [
-         "//vendor/qcom/sm8450-modules/qcom/opensource/mm-drivers:mm_drivers_headers",
+         "//vendor/osom/ingot-modules/qcom/opensource/mm-drivers:mm_drivers_headers",
       ],
 
       # Configs are handled by config_options = []
       config_deps = {
          "CONFIG_QTI_HW_FENCE" : [
-             "//vendor/qcom/sm8450-modules/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
+             "//vendor/osom/ingot-modules/qcom/opensource/mm-drivers/hw_fence:%b_msm_hw_fence",
         ],
         "CONFIG_QCOM_SPEC_SYNC" : [
-            "//vendor/qcom/sm8450-modules/qcom/opensource/mm-drivers/sync_fence:%b_sync_fence",
+            "//vendor/osom/ingot-modules/qcom/opensource/mm-drivers/sync_fence:%b_sync_fence",
         ],
         "CONFIG_MSM_EXT_DISPLAY" : [
-            "//vendor/qcom/sm8450-modules/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
+            "//vendor/osom/ingot-modules/qcom/opensource/mm-drivers/msm_ext_display:%b_msm_ext_display",
         ],
         "CONFIG_HDCP_QSEECOM" : [
-            "//vendor/qcom/sm8450-modules/qcom/opensource/securemsm-kernel:%b_hdcp_qseecom_dlkm"
+            "//vendor/osom/ingot-modules/qcom/opensource/securemsm-kernel:%b_hdcp_qseecom_dlkm"
         ],
         "CONFIG_MSM_MMRM" : [
-            "//vendor/qcom/sm8450-modules/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//vendor/osom/ingot-modules/qcom/opensource/mmrm-driver:%b_mmrm_driver",
         ],
       },
 )

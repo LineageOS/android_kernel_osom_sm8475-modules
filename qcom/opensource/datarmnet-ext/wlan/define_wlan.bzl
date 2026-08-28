@@ -20,11 +20,11 @@ def define_wlan(target, variant):
             "rmnet_wlan_stats.c",
             "rmnet_wlan_stats.h",
         ],
-        kernel_build = "//vendor/qcom/kernel:{}".format(kernel_build_variant),
+        kernel_build = "//vendor/osom/ingot-kernel:{}".format(kernel_build_variant),
         deps = [
-            "//vendor/qcom/kernel:all_headers",
-            "//vendor/qcom/sm8450-modules/qcom/opensource/datarmnet:{}_rmnet_core".format(kernel_build_variant),
-            "//vendor/qcom/sm8450-modules/qcom/opensource/datarmnet:rmnet_core_headers",
+            "//vendor/osom/ingot-kernel:all_headers",
+            "//vendor/osom/ingot-modules/qcom/opensource/datarmnet:{}_rmnet_core".format(kernel_build_variant),
+            "//vendor/osom/ingot-modules/qcom/opensource/datarmnet:rmnet_core_headers",
         ],
         copts = ["-Wno-misleading-indentation"],
     )
