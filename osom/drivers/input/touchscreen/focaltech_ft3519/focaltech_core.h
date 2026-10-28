@@ -105,16 +105,6 @@
 
 
 /*****************************************************************************
-*  Alternative mode (When something goes wrong, the modules may be able to solve the problem.)
-*****************************************************************************/
-/*
- * For commnication error in PM(deep sleep) state
- */
-#define FTS_PATCH_COMERR_PM                     0
-#define FTS_TIMEOUT_COMERR_PM                   700
-
-
-/*****************************************************************************
 * Private enumerations, structures and unions using typedef
 *****************************************************************************/
 struct ftxxxx_proc {
@@ -248,10 +238,6 @@ struct fts_ts_data {
 	int log_level;
 	int fw_is_running;      /* confirm fw is running when using spi:default 0 */
 	int dummy_byte;
-#if defined(CONFIG_PM) && FTS_PATCH_COMERR_PM
-	struct completion pm_completion;
-	bool pm_suspend;
-#endif
 	bool suspended;
 	bool fw_loading;
 	bool irq_disabled;

@@ -3295,12 +3295,27 @@ static const struct of_device_id fts_dt_match[] = {
 };
 MODULE_DEVICE_TABLE(of, fts_dt_match);
 
+static int fts_pm_suspend(struct device *dev)
+{
+	disable_irq(fts_data->irq);
+	return 0;
+}
+
+static int fts_pm_resume(struct device *dev)
+{
+	enable_irq(fts_data->irq);
+	return 0;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(fts_dev_pm_ops, fts_pm_suspend, fts_pm_resume);
+
 static struct i2c_driver fts_ts_i2c_driver = {
 	.probe = fts_ts_i2c_probe,
 	.remove = fts_ts_i2c_remove,
 	.driver = {
 		.name = FTS_DRIVER_NAME,
 		.owner = THIS_MODULE,
+		.pm = pm_sleep_ptr(&fts_dev_pm_ops),
 		.of_match_table = of_match_ptr(fts_dt_match),
 	},
 	.id_table = fts_ts_i2c_id,
@@ -3402,9 +3417,7 @@ static struct spi_driver fts_ts_spi_driver = {
 	.driver = {
 		.name = FTS_DRIVER_NAME,
 		.owner = THIS_MODULE,
-#if defined(CONFIG_PM) && FTS_PATCH_COMERR_PM
-		.pm = &fts_dev_pm_ops,
-#endif
+		.pm = pm_sleep_ptr(&fts_dev_pm_ops),
 		.of_match_table = of_match_ptr(fts_dt_match),
 	},
 	.id_table = fts_ts_spi_id,
