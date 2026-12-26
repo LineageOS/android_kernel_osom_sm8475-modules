@@ -32,6 +32,9 @@ module_entry(
         "CONFIG_MSM_VIDC_BLAIR"  : [
             "driver/platform/blair/src/msm_vidc_blair.c",
         ],
+        "CONFIG_MSM_VIDC_PARROT"  : [
+            "driver/platform/parrot/src/msm_vidc_parrot.c",
+        ],
         "CONFIG_MSM_VIDC_VIENNA"  : [
             "driver/platform/vienna/src/msm_vidc_vienna.c",
         ],
