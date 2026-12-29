@@ -1,6 +1,15 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
 load(":define_modules.bzl", "define_modules")
 
+ddk_headers(
+    name = "nfc_uapi_headers",
+    hdrs = glob([
+        "include/uapi/linux/nfc/*.h",
+    ]),
+    includes = ["include/uapi"],
+    visibility = ["//visibility:public"],
+)
+
 define_modules("sun", "consolidate")
 define_modules("sun", "perf")
 
